@@ -6,6 +6,9 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
 
+require __DIR__ . '/../src/dates.php';
+require __DIR__ . '/../src/validation.php';
+
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
 // Page d'accueil : formulaire de réservation et liste des réservations.
@@ -44,12 +47,21 @@ Flight::route('POST /reserver', function () {
 
     $client = trim((string) ($donnees['client'] ?? ''));
     $menu = (string) ($donnees['menu'] ?? '');
-    $couverts = (int) ($donnees['couverts'] ?? 0);
+    $couverts = (string) ($donnees['couverts'] ?? '');
     $debut = (string) ($donnees['date_debut'] ?? '');
     $fin = (string) ($donnees['date_fin'] ?? '');
     $dateJour = (string) ($donnees['date_jour'] ?? '2026-03-02');
 
-    // Les règles R1 à R4 seront ajoutées ici
+    // Contrôles dans l'ordre : le premier refus s'affiche seul
+    $erreur = verifierR1($pdo, $client, $couverts, $menu);
+    if ($erreur === null) {
+        $erreur = verifierR2($debut, $fin);
+    }
+
+    if ($erreur !== null) {
+        afficherPage($erreur, 'erreur', $donnees, $dateJour);
+        return;
+    }
 
     $stmt = $pdo->prepare(
         "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
@@ -58,7 +70,7 @@ Flight::route('POST /reserver', function () {
     $stmt->execute([
         ':client' => $client,
         ':menu' => $menu,
-        ':couverts' => $couverts,
+        ':couverts' => (int) $couverts,
         ':debut' => $debut,
         ':fin' => $fin,
         ':date_jour' => $dateJour,
