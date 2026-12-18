@@ -61,7 +61,7 @@ Ouvrez l'adresse du dépôt dans le navigateur : vous devez voir les fichiers du
 ## Étape 3 : l'étudiant B clone le dépôt
 
 ```bash
-git clone https://github.com/<compte>/cantine-s3-....git
+git clone https://github.com/mitiandriampeno-rgb/cantine-s3-Mitia-Priyambika.git
 cd cantine-s3-....
 composer install
 php bin/init-db.php
