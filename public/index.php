@@ -82,4 +82,81 @@ Flight::route('POST /reserver', function () {
 
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
 
+Flight::route('POST /annuler/@id', function ($id) {
+    $pdo = Database::connexion();
+
+    $dateJour = Flight::request()->data->date_jour;
+
+    // Chercher la réservation
+    $stmt = $pdo->prepare(
+        "SELECT * FROM reservations WHERE id = :id"
+    );
+
+    $stmt->execute([':id' => $id]);
+    $reservation = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    // Vérifier si la réservation existe
+    if (!$reservation) {
+        afficherPage("R8 : réservation inconnue.", 'erreur', [], $dateJour);
+        return;
+    }
+
+    // Vérifier si elle est déjà annulée
+    if ($reservation['statut'] === 'annulee') {
+        afficherPage("R8 : réservation déjà annulée.", 'erreur', [], $dateJour);
+        return;
+    }
+
+    // Calculer le nombre de jours avant le début
+    $dateActuelle = new DateTimeImmutable($dateJour);
+    $dateDebut = new DateTimeImmutable($reservation['date_debut']);
+
+    $ecart = (int) $dateActuelle->diff($dateDebut)->format('%r%a');
+
+    // Refuser si la réservation a déjà commencé
+    if ($ecart < 0) {
+        afficherPage("R8 : la réservation a déjà commencé.", 'erreur', [], $dateJour);
+        return;
+    }
+
+    // Déterminer le pourcentage de remboursement
+    if ($ecart >= 7) {
+        $pourcentage = 100;
+    } elseif ($ecart >= 3) {
+        $pourcentage = 50;
+    } else {
+        $pourcentage = 0;
+    }
+
+    // Calculer le remboursement
+    $remboursement = intdiv(
+        (int) $reservation['montant'] * $pourcentage,
+        100
+    );
+
+    // Mettre à jour la réservation
+    $stmt = $pdo->prepare(
+        "UPDATE reservations
+         SET statut = 'annulee',
+             date_annulation = :date_annulation,
+             remboursement = :remboursement
+         WHERE id = :id"
+    );
+
+    $stmt->execute([
+        ':date_annulation' => $dateJour,
+        ':remboursement' => $remboursement,
+        ':id' => $id
+    ]);
+
+    $montantTexte = number_format($remboursement, 0, '', ' ') . ' Ar';
+
+    afficherPage(
+        "Réservation n° $id annulée. Remboursement : $montantTexte.",
+        'succes',
+        [],
+        $dateJour
+    );
+});
+
 Flight::start();
