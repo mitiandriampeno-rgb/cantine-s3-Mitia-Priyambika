@@ -22,6 +22,52 @@ Flight::route('GET /', function () {
     ]);
 });
 
+// Réaffiche la page avec un message
+function afficherPage(string $message, string $type, array $saisie, string $dateJour): void
+{
+    $pdo = Database::connexion();
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $message,
+        'type' => $type,
+        'saisie' => $saisie,
+        'dateJour' => $dateJour,
+    ]);
+}
+
+// T1 : réserver
+Flight::route('POST /reserver', function () {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
+
+    $client = trim((string) ($donnees['client'] ?? ''));
+    $menu = (string) ($donnees['menu'] ?? '');
+    $couverts = (int) ($donnees['couverts'] ?? 0);
+    $debut = (string) ($donnees['date_debut'] ?? '');
+    $fin = (string) ($donnees['date_fin'] ?? '');
+    $dateJour = (string) ($donnees['date_jour'] ?? '2026-03-02');
+
+    // Les règles R1 à R4 seront ajoutées ici
+
+    $stmt = $pdo->prepare(
+        "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+         VALUES (:client, :menu, :couverts, :debut, :fin, 0, 'confirmee', :date_jour)"
+    );
+    $stmt->execute([
+        ':client' => $client,
+        ':menu' => $menu,
+        ':couverts' => $couverts,
+        ':debut' => $debut,
+        ':fin' => $fin,
+        ':date_jour' => $dateJour,
+    ]);
+
+    $numero = $pdo->lastInsertId();
+    afficherPage("Réservation n° $numero confirmée.", 'succes', [], $dateJour);
+});
+
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
 
 Flight::start();
