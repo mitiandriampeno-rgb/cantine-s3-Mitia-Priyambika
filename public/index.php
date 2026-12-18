@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Disponibilite;
 
 require __DIR__ . '/../src/dates.php';
 require __DIR__ . '/../src/validation.php';
@@ -56,6 +57,9 @@ Flight::route('POST /reserver', function () {
     $erreur = verifierR1($pdo, $client, $couverts, $menu);
     if ($erreur === null) {
         $erreur = verifierR2($debut, $fin);
+    }
+    if ($erreur === null) {
+        $erreur = Disponibilite::verifierR3EtR4($pdo, $dateJour, $debut, $fin, (int) $couverts);
     }
 
     if ($erreur !== null) {

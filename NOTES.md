@@ -80,7 +80,11 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ## Nos décisions
 
-(Écrivez ici les choix du binôme : où se trouve chaque règle, pourquoi, les difficultés.)
+- **Séparation des fichiers** : pour limiter les conflits Git dans `public/index.php`, chaque règle est écrite dans un fichier dédié :
+  - T1 et `POST /reserver` : `public/index.php` (Mitia, Étudiant A).
+  - T2 (R1 et R2) : `src/validation.php` et `src/dates.php` (Mitia, Étudiant A).
+  - T3 (R3 et R4) : `src/Disponibilite.php` (`App\Disponibilite`, Priyambika, Étudiant B).
+- **Date du jour en paramètre** : la date du jour est toujours lue depuis le champ `date_jour` du formulaire (`2026-03-02` par défaut) et passée aux fonctions, sans jamais appeler `date()`, `time()` ou `new DateTime()` sans argument.
 
 ---
 
@@ -88,9 +92,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. Les contrôles HTML du navigateur (comme `type="number"` ou `type="date"`) peuvent être contournés facilement (requête HTTP directe, modification du DOM, outil de test) et varient selon le navigateur. Le serveur doit donc toujours valider toutes les saisies en PHP avant d'enregistrer en base.
+2. Cette règle est appliquée dans `src/Disponibilite.php` (méthode `couvertsReservesPourJour`) via la clause SQL `WHERE statut = 'confirmee'`. Si on l'oubliait, les places des réservations annulées resteraient comptées dans les 120 couverts par jour et Mme Hanta refuserait à tort de nouvelles réservations (par exemple le cas `N1-22` serait refusé alors qu'il reste 40 places).
+3. Vérifier dans un ordre fixe (R1 → R2 → R3 → R4) garantit un comportement prévisible et empêche d'exécuter des calculs de dates ou des requêtes SQL sur des données invalides. Par exemple, avec `client = ""` et `date_debut = "2026-03-02"` (date du jour `2026-03-02`), la saisie viole à la fois R1 (nom vide) et R3 (délai < 2 jours) ; c'est le message commençant par **R1** qui s'affiche seul.
 
 ### Niveau 2
 
