@@ -84,6 +84,7 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
   - T1 et `POST /reserver` : `public/index.php` (Mitia, Étudiant A).
   - T2 (R1 et R2) : `src/validation.php` et `src/dates.php` (Mitia, Étudiant A).
   - T3 (R3 et R4) : `src/Disponibilite.php` (`App\Disponibilite`, Priyambika, Étudiant B).
+  - T5 (R5, R6 et R7) : `src/Tarif.php` (`App\Tarif`, Priyambika, Étudiant B).
 - **Date du jour en paramètre** : la date du jour est toujours lue depuis le champ `date_jour` du formulaire (`2026-03-02` par défaut) et passée aux fonctions, sans jamais appeler `date()`, `time()` ou `new DateTime()` sans argument.
 
 ---
@@ -98,6 +99,6 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 2
 
-1. 
-2. 
-3. 
+1. Les nombres à virgule flottante (IEEE 754) ne représentent pas exactement certaines fractions décimales en binaire. En PHP, `0.1 + 0.2 == 0.3` vaut `false` car `0.1 + 0.2` vaut `0.30000000000000004`. Travailler uniquement avec des entiers en Ariary et `intdiv` évite toute erreur d'arrondi financier.
+2. Conserver la ligne avec `statut = 'annulee'` garde l'historique comptable et juridique. En supprimant la ligne, on perdrait notamment le `montant` d'origine facturé, le `remboursement` versé et la `date_annulation` (ainsi que le client et la période réservée).
+3. Passer la date du jour en paramètre permet de : (a) rejouer exactement les mêmes jeux d'essai à n'importe quelle date réelle (test déterministe et reproductible) ; (b) tester facilement différents scénarios temporels limites (écart de 2, 4, 5 ou 7 jours) sans modifier l'horloge du système.
