@@ -5,6 +5,8 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Disponibilite;
+use App\Tarif;
 
 require __DIR__ . '/../src/dates.php';
 require __DIR__ . '/../src/validation.php';
@@ -57,15 +59,20 @@ Flight::route('POST /reserver', function () {
     if ($erreur === null) {
         $erreur = verifierR2($debut, $fin);
     }
+    if ($erreur === null) {
+        $erreur = Disponibilite::verifierR3EtR4($pdo, $dateJour, $debut, $fin, (int) $couverts);
+    }
 
     if ($erreur !== null) {
         afficherPage($erreur, 'erreur', $donnees, $dateJour);
         return;
     }
 
+    $montant = Tarif::calculerMontantPourMenu($pdo, $menu, (int) $couverts, $debut, $fin, $dateJour);
+
     $stmt = $pdo->prepare(
         "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-         VALUES (:client, :menu, :couverts, :debut, :fin, 0, 'confirmee', :date_jour)"
+         VALUES (:client, :menu, :couverts, :debut, :fin, :montant, 'confirmee', :date_jour)"
     );
     $stmt->execute([
         ':client' => $client,
@@ -73,11 +80,13 @@ Flight::route('POST /reserver', function () {
         ':couverts' => (int) $couverts,
         ':debut' => $debut,
         ':fin' => $fin,
+        ':montant' => $montant,
         ':date_jour' => $dateJour,
     ]);
 
     $numero = $pdo->lastInsertId();
-    afficherPage("Réservation n° $numero confirmée.", 'succes', [], $dateJour);
+    $montantTexte = Tarif::formaterAriary($montant);
+    afficherPage("Réservation n° $numero confirmée — montant : $montantTexte.", 'succes', [], $dateJour);
 });
 
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
