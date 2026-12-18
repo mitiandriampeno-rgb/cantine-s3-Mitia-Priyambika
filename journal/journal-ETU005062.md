@@ -16,6 +16,7 @@
 | 2026-12-18 15:07 | Relecture de T2 de Mitia (`src/validation.php`, `src/dates.php`) | b4f0c35 | N1-01 à N1-14 | Relu par Priyambika : la validation brute de `couverts` avec `preg_match('/^[0-9]+$/', ...)` et `DateTime::createFromFormat('!Y-m-d', ...)` rejette bien `'12,5'`, `'abc'` et `'2026-02-30'`. |
 | 2026-12-18 15:18 | T4 : intégration R3/R4 dans `public/index.php`, tests Niveau 1 et réponses Niveau 1 dans `NOTES.md`, tag `niveau-1` | 87fc49a | N1-01 à N1-24 (24/24) | Tous les cas du niveau 1 vérifiés sur la route `POST /reserver`. |
 | 2026-12-18 15:20 | T5 : calcul du montant R5, R6, R7 (`src/Tarif.php`), intégration dans `public/index.php` et `NOTES.md` Niveau 2 | 4fe559d | N2-01 à N2-09 (9/9) + N1-01 à N1-24 | Calcul uniquement en entiers (`intdiv`), arrondi à la centaine supérieure vérifié sur `4950`, `5000`, `5001`. À relire par Mitia. |
+| 2026-12-18 15:39 | T7 : relecture et tests de T6 de Mitia (`POST /annuler/@id` et règle R8) | a62c92e | N2-10 à N2-19 (10/10) | Relu par Priyambika : requêtes préparées, calcul entier avec `intdiv` et conservation du montant d'origine conformes. Tous les 10 cas d'annulation réussis. Remarque mineure : sécuriser `$dateJour` avec `?? '2026-03-02'` si absent. |
 
 ## Difficultés rencontrées
 
