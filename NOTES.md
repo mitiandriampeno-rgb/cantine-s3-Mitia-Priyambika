@@ -85,6 +85,7 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
   - T2 (R1 et R2) : `src/validation.php` et `src/dates.php` (Mitia, Étudiant A).
   - T3 (R3 et R4) : `src/Disponibilite.php` (`App\Disponibilite`, Priyambika, Étudiant B).
   - T5 (R5, R6 et R7) : `src/Tarif.php` (`App\Tarif`, Priyambika, Étudiant B).
+  - T6 (`POST /annuler/@id`, R8) : `public/index.php` (Mitia, Étudiant A).
 - **Date du jour en paramètre** : la date du jour est toujours lue depuis le champ `date_jour` du formulaire (`2026-03-02` par défaut) et passée aux fonctions, sans jamais appeler `date()`, `time()` ou `new DateTime()` sans argument.
 
 ---
